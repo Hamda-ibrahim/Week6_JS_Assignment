@@ -59,6 +59,9 @@ const btnAll      = document.querySelector("#btn-all");
 const btnSale     = document.querySelector("#btn-sale");
 const cartCount   = document.querySelector("#cart-count");
 const cartItems   = document.querySelector("#cart-items");
+const btn_30   = document.querySelector("#btn-under30");
+const btnClear   = document.querySelector("#btn-clear");
+const totalCount   = document.querySelector("#total-count");
 
 
 // The cart starts empty. We only ever add to it.
@@ -85,7 +88,18 @@ let cart = [];
 function productsToHTML(list) {
   // .map() each product to a card string, then .join("") them
   // into ONE string and return it.
+  return list.map((product) => `
+    <div class="card">
+      <img src="${product.image}" alt="${product.name}" />
+      <h3>${product.name}</h3>
+      <p class="price">$${product.price}</p>
+      <button class="add-btn" data-name="${product.name}">Add to Cart 🛒</button>
+    </div>
+  `).join("")
 }
+
+productList.innerHTML = productsToHTML(products)
+console.log(productsToHTML(products))
 
 
 /* ------------------------------------------------------------
@@ -101,16 +115,28 @@ function productsToHTML(list) {
 
 filters.addEventListener("click", (event) => {
   const onSaleOnly = event.target.id === "btn-sale";
+  const under30 = event.target.id === "btn-under30";
 
   // Step 1: Filter the products based on onSaleOnly
   let visible = products;
   if (onSaleOnly) {
-    visible = products.filter((product) => product.onSale);
+    visible = products.filter((product) => product.onSale === true);
+  }
+
+  if(under30){
+     visible = products.filter((product) => product.price < 30);
   }
 
   // Step 2: Show the remaining products on the page with productsToHTML function and innerHTML
-
+    productList.innerHTML = productsToHTML(visible)
   // Step 3: Toggle the "active" class on the buttons to show which one is selected, either btnAll or btnSale
+  btnAll.classList.remove("active");
+  btnSale.classList.remove("active");
+  btn_30.classList.remove("active");
+  btnClear.classList.remove("active");
+
+  event.target.classList.add("active")
+
 
 });
 
@@ -123,6 +149,17 @@ filters.addEventListener("click", (event) => {
 
 function renderCart() {
   cartCount.textContent = cart.length;
+
+  // Qeyntan AI ban isticmalay
+ totalCount.textContent = cart.reduce((sum, itemName) => {
+  const product = products.find((p) => p.name === itemName);
+  return sum + (product ? product.price : 0);
+}, 0);
+
+
+
+    
+
   cartItems.innerHTML = cart
     .map((name) => `<li>${name}</li>`)
     .join("");
@@ -142,13 +179,26 @@ function renderCart() {
 
 productList.addEventListener("click", (event) => {
    // Step 1: Check if the clicked element has the class "add-btn"
+   const addBtn = event.target.closest(".add-btn");
+   if(!addBtn) return;
+    console.log(addBtn)
+    // // Step 2: If it does, read the product name from data-name and push it into the cart array
+    const product = addBtn.dataset.name;
+    cart.push(product);
 
-    // Step 2: If it does, read the product name from data-name and push it into the cart array
+    console.log(cart)
+  
 
     // Step 3: Call renderCart() to update the cart display
 
+    renderCart();
+
 });
 
+btnClear.addEventListener("click", (event) => {
+  cart = [];
+  renderCart();
+})
 
 /* ------------------------------------------------------------
    First paint — show all products and draw the empty cart.
